@@ -234,7 +234,7 @@ require __DIR__ . '/includes/header.php';
 
                 <?php if ($canCancel): ?>
                     <form method="post" action="<?= url('order_cancel.php') ?>" style="margin-top:16px"
-                          data-confirm="Bạn chắc chắn muốn hủy đơn hàng <?= order_code($orderId) ?>?">
+                          data-confirm="Bạn chắc chắn muốn hủy đơn hàng <?= order_code($orderId) ?>?" data-confirm-tone="danger">
                         <?= csrf_field() ?>
                         <input type="hidden" name="order_id" value="<?= $orderId ?>">
                         <input type="hidden" name="next" value="<?= e('order_detail.php?id=' . $orderId) ?>">

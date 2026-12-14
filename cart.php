@@ -115,7 +115,7 @@ require __DIR__ . '/includes/header.php';
                                         <noscript><button type="submit" class="cart-remove">Cập nhật</button></noscript>
                                     </form>
 
-                                    <form method="post" action="<?= url('cart_remove.php') ?>" data-confirm="Xóa sản phẩm này khỏi giỏ hàng?">
+                                    <form method="post" action="<?= url('cart_remove.php') ?>" data-confirm="Xóa sản phẩm này khỏi giỏ hàng?" data-confirm-tone="danger">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="cart_item_id" value="<?= (int) $item['cart_item_id'] ?>">
                                         <button type="submit" class="cart-remove">Xóa</button>

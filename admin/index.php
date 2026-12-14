@@ -106,8 +106,10 @@ require __DIR__ . '/includes/header.php';
                             </td>
                             <td class="num"><?= money($order['total_amount']) ?></td>
                             <td><span class="badge badge-<?= e($order['status']) ?>"><?= e(status_label($order['status'])) ?></span></td>
-                            <td class="actions">
-                                <a class="btn btn-outline btn-sm" href="<?= url('admin/order_detail.php?id=' . (int) $order['order_id']) ?>">Xem</a>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-outline btn-sm" href="<?= url('admin/order_detail.php?id=' . (int) $order['order_id']) ?>">Xem</a>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>

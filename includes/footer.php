@@ -44,7 +44,7 @@
     </div>
 
     <div class="container footer-bottom">
-        <p>&copy; 2026 BuySneak. Tất cả các quyền được bảo lưu.</p>
+        <p>&copy; Trần Nhật Ly - DH52301111</p>
         <div class="pay-methods" aria-label="Phương thức thanh toán">
             <span>COD</span>
             <span>Chuyển khoản</span>

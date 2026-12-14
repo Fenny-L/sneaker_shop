@@ -36,11 +36,11 @@ $flashes = take_flashes();
 
 <div class="announcement">
     <div class="container announcement-inner">
-        <span>Miễn phí giao hàng toàn quốc</span>
+        <span>Thực Hành Lập Trình Web</span>
         <span class="dot-sep" aria-hidden="true"></span>
-        <span>Đổi trả trong 30 ngày</span>
+        <span>Trần Nhật Ly</span>
         <span class="dot-sep" aria-hidden="true"></span>
-        <span>Hàng chính hãng 100%</span>
+        <span>DH52301111</span>
     </div>
 </div>
 

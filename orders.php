@@ -166,7 +166,7 @@ require __DIR__ . '/includes/header.php';
                             <div class="order-actions">
                                 <?php if ($canCancel): ?>
                                     <form class="inline-form" method="post" action="<?= url('order_cancel.php') ?>"
-                                          data-confirm="Bạn chắc chắn muốn hủy đơn hàng <?= order_code($oid) ?>?">
+                                          data-confirm="Bạn chắc chắn muốn hủy đơn hàng <?= order_code($oid) ?>?" data-confirm-tone="danger">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="order_id" value="<?= $oid ?>">
                                         <button type="submit" class="btn btn-danger-outline btn-sm">Hủy đơn</button>

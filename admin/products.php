@@ -153,7 +153,7 @@ require __DIR__ . '/includes/header.php';
                                     <button class="btn btn-outline btn-sm" type="submit"><?= (int) $product['is_active'] === 1 ? 'Ẩn' : 'Hiện' ?></button>
                                 </form>
                                 <a class="btn btn-outline btn-sm" href="<?= url('admin/product_form.php?id=' . $pid) ?>">Sửa</a>
-                                <form class="inline-form" method="post" action="<?= url('admin/product_delete.php') ?>" data-confirm="Xóa vĩnh viễn sản phẩm này? Thao tác không thể hoàn tác.">
+                                <form class="inline-form" method="post" action="<?= url('admin/product_delete.php') ?>" data-confirm="Xóa vĩnh viễn sản phẩm này? Thao tác không thể hoàn tác." data-confirm-tone="danger">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="product_id" value="<?= $pid ?>">
                                     <input type="hidden" name="next" value="<?= e('admin/products.php?' . http_build_query(array_filter(['q' => $q, 'status' => $status !== 'all' ? $status : '', 'page' => $page > 1 ? $page : '']))) ?>">

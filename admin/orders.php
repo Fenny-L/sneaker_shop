@@ -128,8 +128,10 @@ require __DIR__ . '/includes/header.php';
                         <td class="num"><strong><?= money($order['total_amount']) ?></strong></td>
                         <td><small><?= $order['payment_method'] === 'cod' ? 'COD' : 'Chuyển khoản' ?></small></td>
                         <td><span class="badge badge-<?= e($order['status']) ?>"><?= e(status_label($order['status'])) ?></span></td>
-                        <td class="actions">
-                            <a class="btn btn-outline btn-sm" href="<?= url('admin/order_detail.php?id=' . $oid) ?>">Chi tiết</a>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-outline btn-sm" href="<?= url('admin/order_detail.php?id=' . $oid) ?>">Chi tiết</a>
+                            </div>
                         </td>
                     </tr>
                 <?php endforeach; ?>

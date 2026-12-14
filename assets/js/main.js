@@ -8,6 +8,7 @@
         initAlerts();
         initConfirmForms();
         initAutoSubmit();
+        initCustomSelects();
         initQuantitySteppers();
         initProductPicker();
         initVariantEditor();
@@ -67,11 +68,159 @@
 
     /* ------------------------------------------------------------ */
     function initConfirmForms() {
+        var ICON_DEFAULT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.4-3 4"/><path d="M12 17h.01"/></svg>';
+        var ICON_DANGER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+
+        var modal = null;
+        var dialog = null;
+        var iconBox = null;
+        var messageBox = null;
+        var cancelButton = null;
+        var okButton = null;
+
+        var pendingForm = null;
+        var pendingSubmitter = null;
+        var lastFocused = null;
+        var previousOverflow = '';
+
+        function isDangerous(form, submitter) {
+            var tone = form.getAttribute('data-confirm-tone');
+            if (tone === 'danger') return true;
+            if (tone === 'default' || tone === 'primary') return false;
+            if (!submitter) return false;
+
+            return submitter.classList.contains('btn-danger')
+                || submitter.classList.contains('btn-danger-outline')
+                || submitter.classList.contains('cart-remove');
+        }
+
+        function buildModal() {
+            if (modal) return;
+
+            modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.hidden = true;
+            modal.innerHTML = ''
+                + '<div class="modal-backdrop" data-confirm-cancel></div>'
+                + '<div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">'
+                + '  <span class="modal-icon" data-confirm-icon aria-hidden="true"></span>'
+                + '  <h2 id="confirmTitle">Xác nhận thao tác</h2>'
+                + '  <p class="modal-message" id="confirmMessage"></p>'
+                + '  <div class="modal-actions">'
+                + '    <button type="button" class="btn btn-ghost" data-confirm-cancel>Hủy</button>'
+                + '    <button type="button" class="btn btn-primary" data-confirm-ok>Xác nhận</button>'
+                + '  </div>'
+                + '</div>';
+
+            document.body.appendChild(modal);
+
+            dialog = modal.querySelector('.modal-dialog');
+            iconBox = modal.querySelector('[data-confirm-icon]');
+            messageBox = modal.querySelector('.modal-message');
+            cancelButton = modal.querySelector('.btn-ghost');
+            okButton = modal.querySelector('[data-confirm-ok]');
+
+            modal.querySelectorAll('[data-confirm-cancel]').forEach(function (el) {
+                el.addEventListener('click', closeModal);
+            });
+            okButton.addEventListener('click', submitPending);
+            document.addEventListener('keydown', onKeydown);
+        }
+
+        function onKeydown(event) {
+            if (!modal || modal.hidden) return;
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeModal();
+                return;
+            }
+
+            if (event.key === 'Tab') {
+                var index = Array.prototype.indexOf.call([cancelButton, okButton], document.activeElement);
+
+                if (event.shiftKey && (index <= 0)) {
+                    event.preventDefault();
+                    okButton.focus();
+                } else if (!event.shiftKey && (index === -1 || index === 1)) {
+                    event.preventDefault();
+                    cancelButton.focus();
+                }
+            }
+        }
+
+        function openModal(form, submitter) {
+            buildModal();
+
+            pendingForm = form;
+            pendingSubmitter = submitter;
+            lastFocused = document.activeElement;
+
+            var danger = isDangerous(form, submitter);
+            modal.classList.toggle('is-danger', danger);
+            iconBox.innerHTML = danger ? ICON_DANGER : ICON_DEFAULT;
+            messageBox.textContent = form.getAttribute('data-confirm')
+                || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
+
+            var label = submitter && submitter.textContent
+                ? submitter.textContent.replace(/\s+/g, ' ').trim()
+                : '';
+            okButton.textContent = label || 'Xác nhận';
+            okButton.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+
+            previousOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            modal.hidden = false;
+
+            // Thao tác nguy hiểm mặc định chọn "Hủy" để tránh lỡ tay.
+            (danger ? cancelButton : okButton).focus();
+        }
+
+        function closeModal() {
+            if (!modal || modal.hidden) return;
+
+            modal.hidden = true;
+            document.body.style.overflow = previousOverflow;
+            pendingForm = null;
+            pendingSubmitter = null;
+
+            if (lastFocused && typeof lastFocused.focus === 'function') {
+                lastFocused.focus();
+            }
+        }
+
+        function submitPending() {
+            var form = pendingForm;
+            var submitter = pendingSubmitter;
+
+            closeModal();
+            if (!form) return;
+
+            // Bỏ qua bước hỏi lại khi submit lần hai.
+            form.dataset.confirmBypass = '1';
+
+            if (typeof form.requestSubmit === 'function') {
+                if (submitter && submitter.form === form) {
+                    form.requestSubmit(submitter);
+                } else {
+                    form.requestSubmit();
+                }
+            } else {
+                form.submit();
+            }
+        }
+
         document.querySelectorAll('form[data-confirm]').forEach(function (form) {
             form.addEventListener('submit', function (event) {
-                if (!window.confirm(form.getAttribute('data-confirm'))) {
-                    event.preventDefault();
+                if (form.dataset.confirmBypass === '1') {
+                    delete form.dataset.confirmBypass;
+                    return;
                 }
+
+                event.preventDefault();
+                var submitter = event.submitter
+                    || form.querySelector('button[type="submit"], input[type="submit"]');
+                openModal(form, submitter);
             });
         });
     }
@@ -82,6 +231,284 @@
             field.addEventListener('change', function () {
                 if (field.form) field.form.submit();
             });
+        });
+    }
+
+    /* ------------------------------------------------------------ */
+    function initCustomSelects() {
+        var CHECK_ICON = '<svg class="select-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+        var CHEVRON_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        var uid = 0;
+        var instances = [];
+
+        function enhance(select) {
+            if (select.multiple || select.size > 1) return null;
+
+            var root = document.createElement('div');
+            root.className = 'select-wrap' + (select.closest('.field') ? ' is-block' : '');
+            select.parentNode.insertBefore(root, select);
+            root.appendChild(select);
+            select.tabIndex = -1;
+
+            var labelEl = select.id
+                ? document.querySelector('label[for="' + select.id + '"]')
+                : null;
+
+            var trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'select-trigger';
+            trigger.setAttribute('role', 'combobox');
+            trigger.setAttribute('aria-haspopup', 'listbox');
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.innerHTML = '<span class="select-value"></span>' + CHEVRON_ICON;
+            root.appendChild(trigger);
+
+            if (select.getAttribute('aria-label')) {
+                trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+            } else if (labelEl) {
+                if (!labelEl.id) labelEl.id = select.id + '-label';
+                trigger.setAttribute('aria-labelledby', labelEl.id);
+            }
+
+            var menu = document.createElement('div');
+            menu.className = 'select-menu';
+            menu.hidden = true;
+            menu.setAttribute('role', 'listbox');
+            menu.id = 'select-menu-' + (++uid);
+            trigger.setAttribute('aria-controls', menu.id);
+            root.appendChild(menu);
+
+            var valueEl = trigger.querySelector('.select-value');
+            var optionEls = [];
+            var activeIndex = -1;
+            var isOpen = false;
+
+            Array.prototype.forEach.call(select.options, function (option, index) {
+                var item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'select-option';
+                item.id = menu.id + '-option-' + index;
+                item.setAttribute('role', 'option');
+                item.setAttribute('tabindex', '-1');
+                item.innerHTML = '<span class="select-option-text"></span>' + CHECK_ICON;
+                item.querySelector('.select-option-text').textContent = option.textContent.replace(/\s+/g, ' ').trim();
+                item.disabled = option.disabled;
+                item.addEventListener('click', function () { choose(index); });
+                menu.appendChild(item);
+                optionEls.push(item);
+            });
+
+            function updateLabel() {
+                var option = select.options[select.selectedIndex];
+                var text = option ? option.textContent.replace(/\s+/g, ' ').trim() : '';
+                valueEl.textContent = text;
+                trigger.classList.toggle('is-placeholder', !option || option.value === '');
+            }
+
+            function syncMenu() {
+                optionEls.forEach(function (item, index) {
+                    var option = select.options[index];
+                    var selected = index === select.selectedIndex;
+                    item.hidden = option.hidden;
+                    item.disabled = option.disabled;
+                    item.classList.toggle('is-selected', selected);
+                    item.setAttribute('aria-selected', selected ? 'true' : 'false');
+                });
+            }
+
+            function setActive(index) {
+                var item = optionEls[index];
+                if (!item) return;
+
+                optionEls.forEach(function (el, i) {
+                    el.classList.toggle('is-active', i === index);
+                });
+                activeIndex = index;
+                trigger.setAttribute('aria-activedescendant', item.id);
+
+                var top = item.offsetTop;
+                var bottom = top + item.offsetHeight;
+                if (top < menu.scrollTop) {
+                    menu.scrollTop = top - 6;
+                } else if (bottom > menu.scrollTop + menu.clientHeight) {
+                    menu.scrollTop = bottom - menu.clientHeight + 6;
+                }
+            }
+
+            function moveActive(step) {
+                if (!optionEls.length) return;
+                var start = activeIndex < 0 ? select.selectedIndex : activeIndex;
+                if (start < 0) start = 0;
+
+                for (var n = 0; n < optionEls.length; n++) {
+                    start += step;
+                    if (start < 0) start = optionEls.length - 1;
+                    if (start >= optionEls.length) start = 0;
+                    if (!optionEls[start].disabled && !optionEls[start].hidden) {
+                        setActive(start);
+                        return;
+                    }
+                }
+            }
+
+            function firstOrLast(step) {
+                var start = step > 0 ? -1 : optionEls.length;
+                for (var n = 0; n < optionEls.length; n++) {
+                    start += step;
+                    if (!optionEls[start].disabled && !optionEls[start].hidden) {
+                        setActive(start);
+                        return;
+                    }
+                }
+            }
+
+            function positionMenu() {
+                menu.classList.remove('is-up');
+                menu.style.left = '0';
+                menu.style.right = 'auto';
+                menu.style.minWidth = trigger.getBoundingClientRect().width + 'px';
+
+                var rect = trigger.getBoundingClientRect();
+                var menuRect = menu.getBoundingClientRect();
+
+                if (menuRect.right > window.innerWidth - 12) {
+                    menu.style.left = 'auto';
+                    menu.style.right = '0';
+                }
+                if (rect.bottom + menuRect.height + 12 > window.innerHeight
+                    && rect.top - menuRect.height - 12 > 0) {
+                    menu.classList.add('is-up');
+                }
+            }
+
+            function open() {
+                if (isOpen || select.disabled) return;
+
+                syncMenu();
+                updateLabel();
+                menu.hidden = false;
+                isOpen = true;
+                root.classList.add('is-open');
+                trigger.setAttribute('aria-expanded', 'true');
+                setActive(select.selectedIndex >= 0 ? select.selectedIndex : 0);
+                positionMenu();
+
+                if (document.activeElement !== trigger) {
+                    trigger.focus({ preventScroll: true });
+                }
+            }
+
+            function close() {
+                if (!isOpen) return;
+
+                isOpen = false;
+                menu.hidden = true;
+                root.classList.remove('is-open');
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.removeAttribute('aria-activedescendant');
+            }
+
+            function choose(index) {
+                var option = select.options[index];
+                if (!option || option.disabled) return;
+
+                close();
+                if (index !== select.selectedIndex) {
+                    select.selectedIndex = index;
+                    updateLabel();
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                trigger.focus({ preventScroll: true });
+            }
+
+            trigger.addEventListener('click', function () {
+                if (isOpen) {
+                    close();
+                } else {
+                    open();
+                }
+            });
+
+            // Khi label trỏ tới select (hoặc trình duyệt focus để báo lỗi) thì mở menu.
+            select.addEventListener('focus', open);
+            select.addEventListener('change', updateLabel);
+            select.addEventListener('invalid', open);
+
+            if (labelEl) {
+                labelEl.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    open();
+                });
+            }
+
+            root.addEventListener('keydown', function (event) {
+                var key = event.key;
+
+                if (!isOpen) {
+                    if (key === 'Enter' || key === ' ' || key === 'ArrowDown' || key === 'ArrowUp') {
+                        event.preventDefault();
+                        open();
+                        if (key === 'ArrowDown' || key === 'ArrowUp') {
+                            moveActive(key === 'ArrowDown' ? 1 : -1);
+                        }
+                    }
+                    return;
+                }
+
+                if (key === 'Escape') {
+                    event.preventDefault();
+                    close();
+                    trigger.focus({ preventScroll: true });
+                } else if (key === 'Tab') {
+                    close();
+                } else if (key === 'ArrowDown') {
+                    event.preventDefault();
+                    moveActive(1);
+                } else if (key === 'ArrowUp') {
+                    event.preventDefault();
+                    moveActive(-1);
+                } else if (key === 'Home') {
+                    event.preventDefault();
+                    firstOrLast(1);
+                } else if (key === 'End') {
+                    event.preventDefault();
+                    firstOrLast(-1);
+                } else if (key === 'Enter' || key === ' ') {
+                    event.preventDefault();
+                    choose(activeIndex);
+                }
+            });
+
+            updateLabel();
+
+            return {
+                root: root,
+                close: close,
+                owns: function (target) {
+                    return root.contains(target) || (!!labelEl && labelEl.contains(target));
+                }
+            };
+        }
+
+        document.querySelectorAll('select').forEach(function (select) {
+            var instance = enhance(select);
+            if (instance) instances.push(instance);
+        });
+
+        if (!instances.length) return;
+
+        document.addEventListener('click', function (event) {
+            instances.forEach(function (instance) {
+                if (!instance.owns(event.target)) instance.close();
+            });
+        });
+
+        window.addEventListener('resize', function () {
+            instances.forEach(function (instance) { instance.close(); });
+        });
+
+        window.addEventListener('scroll', function () {
+            instances.forEach(function (instance) { instance.close(); });
         });
     }
 
