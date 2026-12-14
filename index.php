@@ -7,8 +7,15 @@ $pdo = db();
 
 $brands = $pdo->query('SELECT brand_id, brand_name FROM brands ORDER BY brand_id')->fetchAll();
 $products = $pdo->query(
-    'SELECT product_id, product_name, brand_name, price, image_url, total_stock
-     FROM v_products ORDER BY product_id ASC LIMIT 8'
+    'SELECT p.product_id, p.product_name, b.brand_name, p.price, p.image_url,
+            COALESCE(SUM(v.stock), 0) AS total_stock
+     FROM products p
+     JOIN brands b ON b.brand_id = p.brand_id
+     LEFT JOIN product_variants v ON v.product_id = p.product_id
+     WHERE p.is_active = 1
+     GROUP BY p.product_id, p.product_name, b.brand_name, p.price, p.image_url
+     ORDER BY p.product_id ASC
+     LIMIT 8'
 )->fetchAll();
 
 $colorCounts = [];
