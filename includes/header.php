@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 $pageTitle = $pageTitle ?? 'Trang chủ';
 $active = $active ?? '';
+$activeLab = $activeLab ?? 0;
 $bodyClass = $bodyClass ?? '';
 $user = auth_user();
 $cartQty = 0;
@@ -54,6 +55,18 @@ $flashes = take_flashes();
             <a class="<?= $active === 'home' ? 'is-active' : '' ?>" href="<?= url('index.php') ?>">Trang chủ</a>
             <a class="<?= $active === 'shop' ? 'is-active' : '' ?>" href="<?= url('products.php') ?>">Sản phẩm</a>
             <a class="<?= $active === 'orders' ? 'is-active' : '' ?>" href="<?= url('orders.php') ?>">Đơn hàng</a>
+
+            <details class="nav-menu">
+                <summary class="<?= $active === 'labs' ? 'is-active' : '' ?>">
+                    Lab Thực Hành
+                    <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="nav-dropdown">
+                    <?php for ($labIndex = 1; $labIndex <= 10; $labIndex++): ?>
+                        <a class="<?= (int) $activeLab === $labIndex ? 'is-active' : '' ?>" href="<?= url('labs.php?lab=' . $labIndex) ?>">Lab <?= $labIndex ?></a>
+                    <?php endfor; ?>
+                </div>
+            </details>
         </nav>
 
         <div class="header-actions">

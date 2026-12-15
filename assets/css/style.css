@@ -368,6 +368,66 @@ table { border-collapse: collapse; }
 .user-dropdown a.danger { color: var(--red); }
 .user-dropdown a.danger:hover { background: var(--red-soft); }
 
+/* Nav dropdown (Lab Thực Hành) */
+.nav-menu { position: relative; }
+.nav-menu > summary {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 0;
+    list-style: none;
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: color .16s;
+}
+.nav-menu > summary::-webkit-details-marker { display: none; }
+.nav-menu > summary::marker { content: ""; }
+.nav-menu > summary .chev { color: var(--muted); transition: transform .18s ease; }
+.nav-menu > summary:hover { color: var(--ink); }
+.nav-menu[open] > summary .chev { transform: rotate(180deg); }
+.nav-menu > summary.is-active { color: var(--ink); font-weight: 600; }
+.nav-menu > summary.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+.nav-menu .nav-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    z-index: 90;
+    min-width: 176px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 20px 48px -16px rgba(20, 20, 20, .3);
+    animation: selectDrop .16s ease;
+}
+.nav-menu .nav-dropdown a {
+    display: block;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ink);
+    white-space: nowrap;
+    transition: background .14s;
+}
+.nav-menu .nav-dropdown a:hover { background: var(--surface-soft); color: var(--ink); }
+.nav-menu .nav-dropdown a.is-active { background: var(--surface-soft); font-weight: 600; }
+.nav-menu .nav-dropdown a.is-active::after { display: none; }
+
 .nav-toggle {
     display: none;
     width: 42px;
@@ -1164,6 +1224,74 @@ table { border-collapse: collapse; }
 
 @media (max-width: 600px) {
     .select-menu { max-width: calc(100vw - 28px); }
+}
+
+/* ------------------------------------------------------------------
+   Lab thực hành
+   ------------------------------------------------------------------ */
+.lab-panel {
+    max-width: 780px;
+    margin: 22px 0 64px;
+    padding: 26px 30px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+.lab-panel h2 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+.lab-panel .lab-sub { margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+
+.lab-list { margin-top: 14px; }
+.lab-list li + li { border-top: 1px solid var(--line); }
+.lab-list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 13px 2px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: color .15s;
+}
+.lab-list a:hover { color: var(--accent); }
+.lab-list .lab-kind {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.lab-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.lab-back:hover { color: var(--ink); }
+
+.lab-empty {
+    margin: 22px 0 64px;
+    padding: 36px 30px;
+    background: var(--surface);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    text-align: center;
+    color: var(--muted);
+}
+.lab-empty strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 16px; }
+
+@media (max-width: 600px) {
+    .lab-panel { padding: 20px 18px; margin-bottom: 48px; }
 }
 
 .result-count { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
@@ -2332,6 +2460,38 @@ table { border-collapse: collapse; }
         flex-wrap: wrap;
     }
     .order-total { margin-left: 0; text-align: left; }
+
+    /* Dropdown Lab trên menu mobile */
+    .nav-menu { width: 100%; }
+    .nav-menu > summary {
+        justify-content: space-between;
+        padding: 13px 2px;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+        color: var(--muted);
+    }
+    .nav-menu > summary.is-active { color: var(--accent); font-weight: 600; }
+    .nav-menu > summary.is-active::after { display: none; }
+    .nav-menu[open] > summary { border-bottom-color: transparent; }
+    .nav-menu .nav-dropdown {
+        position: static;
+        min-width: 0;
+        padding: 0 0 8px 14px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        animation: none;
+    }
+    .nav-menu .nav-dropdown a {
+        padding: 11px 2px;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        font-size: 14.5px;
+        font-weight: 500;
+    }
+    .nav-menu .nav-dropdown a:last-child { border-bottom: 0; }
+    .nav-menu .nav-dropdown a.is-active { background: none; color: var(--accent); }
 }
 
 @media (max-width: 600px) {

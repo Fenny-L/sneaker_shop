@@ -39,12 +39,23 @@
 
     /* ------------------------------------------------------------ */
     function initUserMenu() {
-        var menus = document.querySelectorAll('details.user-menu');
+        var menus = document.querySelectorAll('details.user-menu, details.nav-menu');
         if (!menus.length) return;
 
         document.addEventListener('click', function (event) {
             menus.forEach(function (menu) {
                 if (!menu.contains(event.target)) menu.removeAttribute('open');
+            });
+        });
+
+        // Chỉ mở một dropdown tại một thời điểm.
+        menus.forEach(function (menu) {
+            menu.addEventListener('toggle', function () {
+                if (!menu.open) return;
+
+                menus.forEach(function (other) {
+                    if (other !== menu) other.removeAttribute('open');
+                });
             });
         });
     }
