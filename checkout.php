@@ -137,6 +137,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
             $orderId = (int) $pdo->lastInsertId();
 
+            record_order_history($pdo, $orderId, 'pending', 'Đơn hàng được tạo', null, 0);
+
             $insertItem = $pdo->prepare(
                 'INSERT INTO order_items (order_id, variant_id, quantity, unit_price) VALUES (?, ?, ?, ?)'
             );

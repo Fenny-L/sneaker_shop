@@ -55,8 +55,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new DomainException('Trạng thái đơn hàng vừa thay đổi. Vui lòng tải lại trang.');
             }
 
+            $historyCountBefore = order_history_count($pdo, $orderId);
+
             $update = $pdo->prepare('UPDATE orders SET status = ? WHERE order_id = ?');
             $update->execute([$newStatus, $orderId]);
+
+            record_order_history(
+                $pdo,
+                $orderId,
+                $newStatus,
+                'Chuyển trạng thái: ' . $lockedStatus . ' -> ' . $newStatus,
+                $adminId,
+                $historyCountBefore
+            );
 
             if ($newStatus === 'cancelled') {
                 restore_order_stock($pdo, $orderId);

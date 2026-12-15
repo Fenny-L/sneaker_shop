@@ -41,8 +41,19 @@ try {
         throw new DomainException('Đơn hàng vừa được cập nhật, không thể hủy nữa.');
     }
 
+    $historyCountBefore = order_history_count($pdo, $orderId);
+
     $update = $pdo->prepare('UPDATE orders SET status = "cancelled" WHERE order_id = ?');
     $update->execute([$orderId]);
+
+    record_order_history(
+        $pdo,
+        $orderId,
+        'cancelled',
+        'Chuyển trạng thái: ' . $status . ' -> cancelled',
+        null,
+        $historyCountBefore
+    );
 
     restore_order_stock($pdo, $orderId);
     append_latest_history_note($pdo, $orderId, 'Khách hàng hủy đơn');

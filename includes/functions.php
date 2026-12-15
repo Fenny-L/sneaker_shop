@@ -339,7 +339,43 @@ function restore_order_stock(PDO $pdo, int $orderId): void
     $stmt->execute([$orderId]);
 }
 
-/** Ghi chú của quản trị viên vào dòng lịch sử vừa được trigger tạo. */
+/** Đếm số dòng lịch sử hiện có của một đơn hàng. */
+function order_history_count(PDO $pdo, int $orderId): int
+{
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM order_status_history WHERE order_id = ?');
+    $stmt->execute([$orderId]);
+
+    return (int) $stmt->fetchColumn();
+}
+
+/**
+ * Ghi một dòng lịch sử trạng thái.
+ *
+ * Database có trigger (bản cài local) sẽ tự ghi khi UPDATE orders. Trên
+ * hosting không tạo được trigger (bản InfinityFree), PHP tự ghi. Hàm này
+ * được gọi sau khi đổi trạng thái: nếu trigger đã ghi thì bỏ qua để không
+ * bị trùng, nếu chưa có dòng mới thì tự INSERT.
+ */
+function record_order_history(
+    PDO $pdo,
+    int $orderId,
+    string $status,
+    string $note,
+    ?int $changedBy,
+    int $historyCountBefore
+): void {
+    if (order_history_count($pdo, $orderId) !== $historyCountBefore) {
+        return;
+    }
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO order_status_history (order_id, status, note, changed_by)
+         VALUES (?, ?, ?, ?)'
+    );
+    $stmt->execute([$orderId, $status, $note, $changedBy]);
+}
+
+/** Ghi chú của quản trị viên vào dòng lịch sử vừa được tạo. */
 function append_latest_history_note(PDO $pdo, int $orderId, string $note): void
 {
     if (trim($note) === '') {

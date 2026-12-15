@@ -38,7 +38,7 @@ $offset = ($page - 1) * $perPage;
 
 $stmt = $pdo->prepare(
     "SELECT o.order_id, o.receiver_name, o.receiver_phone, o.total_amount, o.payment_method,
-            o.status, o.created_at, u.email,
+            o.status, o.note, o.created_at, u.email,
             COALESCE(SUM(oi.quantity), 0) AS total_qty
      FROM orders o
      JOIN users u ON u.user_id = o.user_id
@@ -101,6 +101,7 @@ require __DIR__ . '/includes/header.php';
                 <tr>
                     <th>Đơn hàng</th>
                     <th>Khách hàng</th>
+                    <th>Ghi chú</th>
                     <th>Sản phẩm</th>
                     <th>Tổng tiền</th>
                     <th>Thanh toán</th>
@@ -110,7 +111,7 @@ require __DIR__ . '/includes/header.php';
             </thead>
             <tbody>
                 <?php if (!$orders): ?>
-                    <tr class="empty-row"><td colspan="7">Không có đơn hàng phù hợp bộ lọc.</td></tr>
+                    <tr class="empty-row"><td colspan="8">Không có đơn hàng phù hợp bộ lọc.</td></tr>
                 <?php endif; ?>
 
                 <?php foreach ($orders as $order): ?>
@@ -123,6 +124,13 @@ require __DIR__ . '/includes/header.php';
                         <td>
                             <?= e($order['receiver_name']) ?><br>
                             <small style="color:var(--muted)"><?= e($order['receiver_phone']) ?> · <?= e($order['email']) ?></small>
+                        </td>
+                        <td class="note-cell">
+                            <?php if (!empty($order['note'])): ?>
+                                <span title="<?= e($order['note']) ?>"><?= e($order['note']) ?></span>
+                            <?php else: ?>
+                                <span class="note-empty">—</span>
+                            <?php endif; ?>
                         </td>
                         <td class="num"><?= (int) $order['total_qty'] ?> đôi</td>
                         <td class="num"><strong><?= money($order['total_amount']) ?></strong></td>
