@@ -62,7 +62,7 @@ $flashes = take_flashes();
                     <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </summary>
                 <div class="nav-dropdown">
-                    <?php for ($labIndex = 1; $labIndex <= 10; $labIndex++): ?>
+                    <?php for ($labIndex = 1; $labIndex <= 9; $labIndex++): ?>
                         <a class="<?= (int) $activeLab === $labIndex ? 'is-active' : '' ?>" href="<?= url('labs.php?lab=' . $labIndex) ?>">Lab <?= $labIndex ?></a>
                     <?php endfor; ?>
                 </div>

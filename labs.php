@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/init.php';
 
 /** Số lab hiển thị trong mục "Lab Thực Hành". */
-const LAB_TOTAL = 10;
+const LAB_TOTAL = 9;
 
 /** Các phần mở rộng được xem là bài tập. */
 const LAB_FILE_EXTENSIONS = ['php', 'html', 'htm'];
