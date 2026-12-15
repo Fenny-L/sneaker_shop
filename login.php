@@ -107,12 +107,6 @@ require __DIR__ . '/includes/header.php';
             Chưa có tài khoản?
             <a href="<?= url('register.php' . ($next !== '' ? '?next=' . rawurlencode($next) : '')) ?>">Đăng ký ngay</a>
         </p>
-
-        <div class="demo-box">
-            <strong>Tài khoản demo</strong><br>
-            Quản trị: <code>admin@sneaker.vn</code> / <code>admin123</code><br>
-            Khách hàng: <code>an@gmail.com</code> / <code>123456</code>
-        </div>
     </div>
 </div>
 

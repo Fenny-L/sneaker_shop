@@ -1,0 +1,11 @@
+/* CSS Document */
+.boxleft{background:#CCF; margin:3px}
+
+
+.book{ height:auto; background:#FCF; margin:3px; padding: 5px; overflow: hidden; }
+
+.search-form { background: #eee; padding: 10px; margin-bottom: 10px; }
+.search-result { margin-top: 10px; }
+.pagination { margin-top: 10px; text-align: center; }
+.pagination a, .pagination b { padding: 5px 10px; border: 1px solid #ccc; margin: 2px; text-decoration: none; display: inline-block; }
+.pagination b { background: #333; color: #fff; }
